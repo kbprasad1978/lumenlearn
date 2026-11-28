@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LumenLearn - Demo Course Site</title>
+<style>
+:root{--blue:#2563eb;--navy:#0f1f3d;--light:#f0f6ff;--grey:#5b6578;--line:#dbe4f0;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy);background:#fff;line-height:1.5}
+a{color:var(--blue)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 32px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header nav a{margin-left:18px;color:var(--navy);text-decoration:none;font-size:15px}
+.logo{font-weight:800;font-size:20px;color:var(--blue)}
+.right{display:flex;gap:8px;align-items:center}
+.btn{display:inline-block;padding:11px 20px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn.outline{background:#fff;color:var(--blue)}
+.btn.small{padding:7px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+[data-go],[data-subject],[data-lesson]{cursor:pointer}
+section{padding:56px 32px;max-width:1100px;margin:0 auto}
+h1{font-size:44px;line-height:1.1;margin:0 0 16px}
+h2{font-size:30px;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 8px}
+p{color:var(--grey)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.light{background:var(--light);max-width:none}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.stats{display:flex;gap:48px;flex-wrap:wrap}
+.stat{color:var(--grey)}
+.stat strong{display:block;font-size:34px;color:var(--blue)}
+details{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px;background:#fff}
+summary{cursor:pointer;font-weight:600}
+input{width:100%;padding:11px 12px;border:1px solid #c5d0e0;border-radius:8px;font-size:15px;margin:6px 0 14px;font-family:inherit}
+label{font-size:14px;font-weight:600}
+.msg{color:var(--red);font-size:14px;min-height:20px}
+.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--green)}
+.course{display:grid;grid-template-columns:260px 1fr;gap:28px;max-width:1100px;margin:0 auto;padding:32px}
+.lesson-link{display:block;padding:10px 12px;border-radius:8px;color:var(--navy)}
+.lesson-link.active{background:var(--light);font-weight:700}
+.lesson-link.done::after{content:" ✓";color:var(--green)}
+.option{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer;font-weight:400;color:var(--navy)}
+.option input{width:auto;margin:0 8px 0 0}
+.option.correct{border-color:var(--green);background:#f0fdf4}
+.option.wrong{border-color:var(--red);background:#fef2f2}
+footer{background:var(--navy);color:#cbd5e1;padding:36px 32px;font-size:14px}
+footer strong{color:#fff}
+footer a{color:#fff;display:block;margin:6px 0;text-decoration:none;cursor:pointer}
+.chat-btn{position:fixed;right:20px;bottom:20px;z-index:10;padding:12px 18px;border-radius:999px;border:none;background:var(--blue);color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit}
+.chat-panel{position:fixed;right:20px;bottom:76px;width:330px;max-width:calc(100vw - 40px);height:420px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);display:flex;flex-direction:column;z-index:10;overflow:hidden}
+.chat-head{background:var(--navy);color:#fff;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.chat-head button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--light)}
+.bubble{max-width:80%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.4}
+.bubble.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;color:var(--navy)}
+.bubble.me{background:var(--blue);color:#fff;align-self:flex-end}
+.chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat-form input{margin:0;flex:1}
+.hidden{display:none !important}
+@media(max-width:800px){.hero,.course{grid-template-columns:1fr}h1{font-size:34px}header{padding:12px 16px}section{padding:40px 16px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" data-go="home">LumenLearn</div>
+  <nav>
+    <a data-go="home">Home</a>
+    <a data-go="courses">My courses</a>
+  </nav>
+  <div class="right">
+    <div id="navGuest" class="right">
+      <a class="btn outline small" data-go="login">Log in</a>
+      <a class="btn small" data-go="login">Try free</a>
+    </div>
+    <div id="navUser" class="right hidden">
+      <a class="btn outline small" data-go="courses">Dashboard</a>
+      <a class="btn small" data-go="logout">Log out</a>
+    </div>
+  </div>
+</header>
+
+<!-- HOME -->
+<div id="view-home" class="view">
+  <section class="hero">
+    <div>
+      <h1>Revision that shows real progress.</h1>
+      <p style="font-size:18px">A simple online course for students. Short lessons, practice questions and instant feedback, so students always know what to work on next.</p>
+      <p>
+        <a class="btn" data-go="login">Try it free</a>
+        <a class="btn outline" href="#features">How it works</a>
+      </p>
+    </div>
+    <div class="card light">
+      <p style="margin:0 0 12px;font-weight:700;color:var(--navy)">This week's plan</p>
+      <div class="card" style="margin-bottom:10px"><strong>Maths: Fractions basics</strong>
+        <div class="progress" style="margin-top:8px"><span style="width:100%"></span></div></div>
+      <div class="card" style="margin-bottom:10px"><strong>Maths: Equivalent fractions</strong>
+        <div class="progress" style="margin-top:8px"><span style="width:50%"></span></div></div>
+      <div class="card"><strong>English: Nouns and verbs</strong>
+        <div class="progress" style="margin-top:8px"><span style="width:0%"></span></div></div>
+    </div>
+  </section>
+
+  <section id="features" class="light">
+    <div style="max-width:1100px;margin:0 auto">
+      <h2>How it works</h2>
+      <div class="grid4" style="margin-top:20px">
+        <div class="card"><h3>A clear plan</h3><p>Pick a subject and work through the lessons in order.</p></div>
+        <div class="card"><h3>Practice questions</h3><p>Every lesson ends with questions to check understanding.</p></div>
+        <div class="card"><h3>Instant feedback</h3><p>See which answers were right as soon as you check them.</p></div>
+        <div class="card"><h3>Progress tracking</h3><p>See how much of each subject is complete.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div class="stat"><strong>2</strong>subjects in the demo</div>
+      <div class="stat"><strong>7</strong>lessons</div>
+      <div class="stat"><strong>13</strong>practice questions</div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Is this a real learning service?</summary>
+      <p>No. It is a demo site that shows how the layout, login and lessons work.</p></details>
+    <details><summary>What do I log in with?</summary>
+      <p>The details are filled in for you. Any email address and password will also work.</p></details>
+    <details><summary>Are my answers saved?</summary>
+      <p>Progress is kept while the page is open. Refreshing the page or logging out resets it.</p></details>
+    <details><summary>Can I use it on a phone?</summary>
+      <p>Yes. The layout adjusts to smaller screens.</p></details>
+  </section>
+</div>
+
+<!-- LOGIN -->
+<div id="view-login" class="view hidden">
+  <section style="max-width:420px">
+    <div class="card">
+      <h2>Log in</h2>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" value="demo@example.com">
+        <label for="password">Password</label>
+        <input id="password" type="password" value="demo1234">
+        <button class="btn" style="width:100%" type="submit">Log in</button>
+        <p class="msg" id="loginMsg"></p>
+      </form>
+      <p style="font-size:13px">The demo details are filled in for you.</p>
+    </div>
+  </section>
+</div>
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view hidden">
+  <section>
+    <h2 id="welcome">Welcome back</h2>
+    <p>Here is your plan. Open a subject to start.</p>
+    <p id="overall"></p>
+    <div class="grid4" id="subjectCards" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+  </section>
+</div>
+
+<!-- COURSE -->
+<div id="view-course" class="view hidden">
+  <div class="course">
+    <aside>
+      <h3 id="courseTitle"></h3>
+      <div id="sidebar"></div>
+    </aside>
+    <main id="lessonBody"></main>
+  </div>
+</div>
+
+<footer>
+  <div style="max-width:1100px;margin:0 auto;display:flex;gap:48px;flex-wrap:wrap;justify-content:space-between">
+    <div>
+      <strong>LumenLearn</strong>
+      <p style="color:#cbd5e1;max-width:260px">Demo website for a learning course. Not a real service.</p>
+    </div>
+    <div>
+      <strong>Subjects</strong>
+      <a data-go="courses">Maths</a>
+      <a data-go="courses">English</a>
+    </div>
+    <div>
+      <strong>Help</strong>
+      <a href="#faq">FAQ</a>
+      <a data-go="login">Log in</a>
+    </div>
+  </div>
+</footer>
+
+<button id="chatToggle" class="chat-btn" onclick="toggleChat()">Chat with us</button>
+<div id="chatPanel" class="chat-panel hidden">
+  <div class="chat-head"><span>LumenLearn assistant</span><button onclick="toggleChat()" aria-label="Close chat">&times;</button></div>
+  <div id="chatMsgs" class="chat-msgs"></div>
+  <form id="chatForm" class="chat-form">
+    <input id="chatInput" type="text" autocomplete="off" placeholder="Type your answer">
+    <button class="btn small" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+const SUBJECTS = [
+  { id: 'maths', name: 'Maths', blurb: 'Fractions, percentages, ratio and equations.', lessons: [
+    { id: 'm1', title: 'Fractions basics',
+      text: ['A fraction shows part of a whole. The top number is the numerator and the bottom number is the denominator.',
+             'To add fractions with the same denominator, add the numerators and keep the denominator the same.'],
+      questions: [
+        { q: 'What is 1/4 + 2/4?', options: ['2/8', '3/4', '1/2', '3/8'], answer: 1 },
+        { q: 'Which number is the denominator in 3/5?', options: ['3', '5', '8', '15'], answer: 1 }
+      ] },
+    { id: 'm2', title: 'Equivalent fractions',
+      text: ['Multiply the top and bottom of a fraction by the same number and its value stays the same.'],
+      questions: [
+        { q: 'Which fraction is equivalent to 1/2?', options: ['2/3', '2/4', '3/5', '1/3'], answer: 1 },
+        { q: 'What is 2/3 written with denominator 6?', options: ['2/6', '4/6', '6/3', '3/6'], answer: 1 }
+      ] },
+    { id: 'm3', title: 'Solving simple equations',
+      text: ['To solve x + 5 = 12, subtract 5 from both sides to get x = 7.'],
+      questions: [
+        { q: 'Solve x + 3 = 10.', options: ['x = 7', 'x = 13', 'x = 30', 'x = 3'], answer: 0 },
+        { q: 'Solve 2x = 14.', options: ['x = 12', 'x = 16', 'x = 7', 'x = 28'], answer: 2 }
+      ] },
+    { id: 'm4', title: 'Percentages',
+      text: ['Per cent means out of 100. To find 20% of 50, change 20% to 0.2 and multiply: 0.2 x 50 = 10.', 'To increase an amount by a percentage, work out that percentage of the amount and add it on.'],
+      questions: [
+        { q: 'What is 10% of 80?', options: ['6', '8', '18', '80'], answer: 1 },
+        { q: 'A price of £40 goes up by 25%. What is the new price?', options: ['£10', '£50', '£65', '£45'], answer: 1 }
+      ] },
+    { id: 'm5', title: 'Ratio',
+      text: ['A ratio compares two or more amounts. The ratio 2:3 means for every 2 of one thing there are 3 of the other.', 'To share an amount in a ratio, add the parts to find the total, find the value of one part, then multiply.'],
+      questions: [
+        { q: 'Share £20 in the ratio 1:4. How much is the smaller share?', options: ['£4', '£5', '£8', '£10'], answer: 0 },
+        { q: 'Simplify the ratio 6:9.', options: ['2:3', '3:2', '6:9', '1:3'], answer: 0 }
+      ] }
+  ] },
+  { id: 'english', name: 'English', blurb: 'Word types and punctuation.', lessons: [
+    { id: 'e1', title: 'Nouns and verbs',
+      text: ['A noun names a person, place, thing or idea. A verb shows an action or a state.'],
+      questions: [
+        { q: 'Which word is a verb in "The dog runs fast"?', options: ['dog', 'runs', 'fast', 'The'], answer: 1 },
+        { q: 'Which word is a noun?', options: ['quickly', 'happiness', 'blue', 'run'], answer: 1 }
+      ] },
+    { id: 'e2', title: 'Capital letters and full stops',
+      text: ['Start every sentence with a capital letter and end it with a full stop, question mark or exclamation mark.'],
+      questions: [
+        { q: 'Which sentence is punctuated correctly?', options: ['the cat sat.', 'The cat sat.', 'The cat sat', 'the Cat sat.'], answer: 1 }
+      ] }
+  ] }
+];
+
+let user = null, progress = {}, curSubject = null, curLesson = 0, answers = {}, checked = false;
+
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function show(view){
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+  $('#view-' + view).classList.remove('hidden');
+  $('#navGuest').classList.toggle('hidden', !!user);
+  $('#navUser').classList.toggle('hidden', !user);
+  window.scrollTo(0, 0);
+}
+
+function go(v){
+  if (v === 'logout'){ user = null; progress = {}; show('home'); return; }
+  if (v === 'courses'){ if (!user){ show('login'); return; } showDashboard(); return; }
+  show(v);
+}
+
+function login(){
+  const email = $('#email').value.trim();
+  const pw = $('#password').value;
+  if (!email.includes('@') || !pw){
+    $('#loginMsg').textContent = 'Please enter an email address and a password.';
+    return;
+  }
+  user = { name: email.split('@')[0] };
+  $('#loginMsg').textContent = '';
+  showDashboard();
+}
+
+function lessonsDone(s){ return s.lessons.filter(l => progress[l.id]).length; }
+
+function showDashboard(){
+  $('#welcome').textContent = 'Welcome back, ' + user.name;
+  const totalL = SUBJECTS.reduce((a, s) => a + s.lessons.length, 0);
+  const doneL = SUBJECTS.reduce((a, s) => a + lessonsDone(s), 0);
+  $('#overall').textContent = 'You have completed ' + doneL + ' of ' + totalL + ' lessons.';
+  $('#subjectCards').innerHTML = SUBJECTS.map(s => {
+    const p = Math.round(lessonsDone(s) / s.lessons.length * 100);
+    return '<div class="card"><h3>' + esc(s.name) + '</h3><p>' + esc(s.blurb) + '</p>' +
+      '<div class="progress"><span style="width:' + p + '%"></span></div>' +
+      '<p style="margin:8px 0 14px">' + p + '% complete</p>' +
+      '<button class="btn small" data-subject="' + s.id + '">Open ' + esc(s.name) + '</button></div>';
+  }).join('');
+  show('dashboard');
+}
+
+function openSubject(id){
+  curSubject = SUBJECTS.find(s => s.id === id);
+  curLesson = Math.max(0, curSubject.lessons.findIndex(l => !progress[l.id]));
+  startLesson();
+  show('course');
+}
+
+function startLesson(){ answers = {}; checked = false; renderCourse(); }
+
+function renderCourse(){
+  const L = curSubject.lessons;
+  const lesson = L[curLesson];
+  $('#courseTitle').textContent = curSubject.name;
+  $('#sidebar').innerHTML = L.map((l, i) =>
+    '<a class="lesson-link ' + (i === curLesson ? 'active ' : '') + (progress[l.id] ? 'done' : '') + '" data-lesson="' + i + '">' + (i + 1) + '. ' + esc(l.title) + '</a>'
+  ).join('') + '<p style="margin-top:16px"><a data-go="courses" style="color:var(--blue)">&larr; Back to dashboard</a></p>';
+
+  let h = '<h2>' + esc(lesson.title) + '</h2>' + lesson.text.map(t => '<p>' + esc(t) + '</p>').join('') +
+          '<h3 style="margin-top:28px">Practice questions</h3>';
+
+  lesson.questions.forEach((q, qi) => {
+    h += '<div class="card" style="margin-bottom:14px"><p style="color:var(--navy);font-weight:600;margin:0 0 6px">' + (qi + 1) + '. ' + esc(q.q) + '</p>';
+    q.options.forEach((o, oi) => {
+      let cls = '';
+      if (checked){
+        if (oi === q.answer) cls = 'correct';
+        else if (answers[qi] === oi) cls = 'wrong';
+      }
+      h += '<label class="option ' + cls + '"><input type="radio" name="q' + qi + '" value="' + oi + '"' +
+           (answers[qi] === oi ? ' checked' : '') + (checked ? ' disabled' : '') + '>' + esc(o) + '</label>';
+    });
+    h += '</div>';
+  });
+
+  if (!checked){
+    const allAnswered = Object.keys(answers).length === lesson.questions.length;
+    h += '<button class="btn" data-check ' + (allAnswered ? '' : 'disabled') + '>Check my answers</button>' +
+         '<p style="color:var(--grey);font-size:14px">' + (allAnswered ? '' : 'Answer every question to check your score.') + '</p>';
+  } else {
+    const p = progress[lesson.id];
+    h += '<p style="font-size:17px;font-weight:600;color:var(--navy)">You got ' + p.score + ' out of ' + p.total + ' right.</p>' +
+         '<button class="btn" data-next>' + (curLesson < L.length - 1 ? 'Next lesson' : 'Back to dashboard') + '</button>';
+  }
+  $('#lessonBody').innerHTML = h;
+}
+
+function checkAnswers(){
+  const lesson = curSubject.lessons[curLesson];
+  let score = 0;
+  lesson.questions.forEach((q, i) => { if (answers[i] === q.answer) score++; });
+  progress[lesson.id] = { score: score, total: lesson.questions.length };
+  checked = true;
+  renderCourse();
+}
+
+function nextLesson(){
+  if (curLesson < curSubject.lessons.length - 1){ curLesson++; startLesson(); window.scrollTo(0, 0); }
+  else showDashboard();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-subject],[data-lesson],[data-check],[data-next]');
+  if (!t) return;
+  if (t.dataset.go !== undefined) return go(t.dataset.go);
+  if (t.dataset.subject !== undefined) return openSubject(t.dataset.subject);
+  if (t.dataset.lesson !== undefined){ curLesson = +t.dataset.lesson; return startLesson(); }
+  if (t.hasAttribute('data-check')) return checkAnswers();
+  if (t.hasAttribute('data-next')) return nextLesson();
+});
+
+document.addEventListener('change', e => {
+  if (e.target.type === 'radio'){
+    answers[+e.target.name.slice(1)] = +e.target.value;
+    renderCourse();
+  }
+});
+
+$('#loginForm').addEventListener('submit', e => { e.preventDefault(); login(); });
+
+/* Chatbot: collects a name and email */
+const signups = [];
+let chatStep = 'name', chatName = '';
+
+function addBubble(text, who){
+  const box = document.getElementById('chatMsgs');
+  const d = document.createElement('div');
+  d.className = 'bubble ' + who;
+  d.textContent = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function toggleChat(){
+  const p = document.getElementById('chatPanel');
+  p.classList.toggle('hidden');
+  if (p.classList.contains('hidden')) return;
+  if (!document.getElementById('chatMsgs').children.length){
+    addBubble(`Hi, I'm the LumenLearn assistant. I can take your name and email so we can keep in touch.`, 'bot');
+    addBubble('What is your name?', 'bot');
+  }
+  document.getElementById('chatInput').focus();
+}
+
+function handleChat(e){
+  e.preventDefault();
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addBubble(text, 'me');
+
+  if (text.toLowerCase() === 'restart'){
+    chatStep = 'name';
+    addBubble('Starting again. What is your name?', 'bot');
+    return;
+  }
+  if (chatStep === 'name'){
+    if (text.length < 2){ addBubble('Please enter your name.', 'bot'); return; }
+    chatName = text;
+    chatStep = 'email';
+    addBubble('Thanks, ' + text + '. What is your email address?', 'bot');
+  } else if (chatStep === 'email'){
+    const valid = text.indexOf('@') > 0 && text.split('@').length === 2 && text.split('@')[1].includes('.');
+    if (!valid){
+      addBubble(`That does not look like an email address. Please try again, for example name@example.com.`, 'bot');
+      return;
+    }
+    signups.push({ name: chatName, email: text, time: new Date().toISOString() });
+    chatStep = 'done';
+    addBubble('Thank you, ' + chatName + '. I have saved ' + text + '.', 'bot');
+    addBubble(`This is a demo, so the details are only kept while this page is open. Type "restart" to add another.`, 'bot');
+  } else {
+    addBubble(`You are signed up. Type "restart" to add another name and email.`, 'bot');
+  }
+}
+
+document.getElementById('chatForm').addEventListener('submit', handleChat);
+
+show('home');
+</script>
+</body>
+</html>
